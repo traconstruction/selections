@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>TRA Selections</title>
+<link rel="icon" type="image/png" href="https://lh3.googleusercontent.com/d/1TSG-u9OV87B_YjTUbcsQ7f-0GYoasANC=s64">
+<link rel="apple-touch-icon" href="https://lh3.googleusercontent.com/d/1TSG-u9OV87B_YjTUbcsQ7f-0GYoasANC=s180">
+<style>
+  body{margin:0;background:#f4f2ef;color:#24211e;font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;display:grid;place-items:center;min-height:100vh}
+  .box{text-align:center;padding:24px;max-width:420px}
+  .dot{width:36px;height:36px;border:4px solid #e1dbd3;border-top-color:#e2731f;border-radius:50%;margin:0 auto 14px;animation:s 0.9s linear infinite}
+  @keyframes s{to{transform:rotate(360deg)}}
+  .muted{color:#6c665f;font-size:14px}
+  button{margin-top:14px;padding:10px 18px;border-radius:8px;border:0;background:#24211e;color:#fff;font:inherit;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="box" id="box"><div class="dot"></div><div>Loading your selections…</div></div>
+<script>
+/* TRA Selections front door.
+   This page never needs editing: it loads the current app from TRA's Google Apps Script
+   without sending any Google sign-in, so clients never see Google's account errors. */
+var APP = 'https://script.google.com/macros/s/AKfycbx9984uqfFiMfvgp9C557VMKaPQ_uOPuH-Kjfmz2o4_bQF6v4fUUVQQ5_h87hs933Fb/exec';
+function load() {
+  fetch(APP, {method: 'POST', credentials: 'omit', redirect: 'follow',
+    headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: JSON.stringify({a: 'ui'})})
+    .then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); })
+    .then(function (html) {
+      if (html.indexOf('<html') < 0) throw new Error('bad page');
+      document.open(); document.write(html); document.close();
+    })
+    .catch(function () {
+      document.getElementById('box').innerHTML =
+        '<div>We couldn’t load your selections.</div><div class="muted">Check your internet connection and try again.</div><button onclick="location.reload()">Try again</button>';
+    });
+}
+load();
+</script>
+</body>
+</html>
